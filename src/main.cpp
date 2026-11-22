@@ -21,20 +21,6 @@ SensorMonitor sensorMonitor;
 CRGB leds[NUM_LEDS];
 HWCDC hwcdc;
 
-static int readings = 0;
-
-// Light sensor units:
-static float recentLuxReadings[READINGS_LIMIT];
-
-// Pressure sensor units:
-static float recentPascalReadings[READINGS_LIMIT];
-
-// Temperature sensor units (in Celcius):
-static float recentTempReadings[READINGS_LIMIT];
-
-// Soil moisture sensor units:
-static float recentCapacitanceReadings[READINGS_LIMIT];
-
 /* #endregion */
 
 /* #region Function Declarations */
@@ -121,17 +107,20 @@ float sumArray(float *arr, int size) {
 float *calculateMeans() {
   static float means[4];
 
-  static float meanLux = sumArray(recentLuxReadings, readings) / readings;
-  static float meanTemp = sumArray(recentTempReadings, readings) / readings;
-  static float meanPascals =
-      sumArray(recentPascalReadings, readings) / readings;
-  static float meanCapacitance =
-      sumArray(recentCapacitanceReadings, readings) / readings;
+  float* luxReadings = sensorMonitor.getLuxReadings();
+  float* tempReadings = sensorMonitor.getTempReadings();
+  float* humidityReadings = sensorMonitor.getHumidityReadings();
+  float* capacitanceReadings = sensorMonitor.getCapacitanceReadings();
 
-  means[0] = meanLux;
-  means[1] = meanTemp;
-  means[2] = meanPascals;
-  means[3] = meanCapacitance;
+  float sumLux = sumArray(luxReadings, MAX_READINGS);
+  float sumTemp = sumArray(tempReadings, MAX_READINGS);
+  float sumHumidity = sumArray(humidityReadings, MAX_READINGS);
+  float sumCapacitance = sumArray(capacitanceReadings, MAX_READINGS);
+
+  means[0] = sumLux / sensorMonitor.getReadingCount();
+  means[1] = sumTemp / sensorMonitor.getReadingCount();
+  means[2] = sumHumidity/ sensorMonitor.getReadingCount();
+  means[3] = sumCapacitance / sensorMonitor.getReadingCount();
 
   return means;
 }

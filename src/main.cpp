@@ -1,3 +1,5 @@
+#include "WiFi.h"
+#include "esp_wifi_types_generic.h"
 #include <Arduino.h>
 #include <FastLED.h>
 #include <Wire.h>
@@ -10,6 +12,9 @@
 #include <SensorMonitor.h>
 #include <SerialHelper.h>
 #include <program_settings.h>
+
+static constexpr char* WIFI_SSID = "ESP32S3-Wifi";
+static constexpr char* WIFI_PASS = "!HelloWorld!";
 
 /* #region Global Sensor Variables */
 
@@ -38,6 +43,8 @@ float *calculateMeans();
 /* #region Setup and Loop */
 
 void setup() {
+  WiFi.mode(WIFI_MODE_AP);
+
   startSerial();
 
   Wire.begin();
@@ -45,6 +52,8 @@ void setup() {
   FastLED.setBrightness(LED_BRIGHTNESS);
 
   showColor(BOOTING_LED_COLOR);
+
+  WiFi.softAP(WIFI_SSID, WIFI_PASS);
 
   delay(INITIAL_DELAY);
   serialPrintln("Program starting.", leds);

@@ -11,7 +11,12 @@ static constexpr bool USE_SERIAL = false;
 /// LED color for displaying that the board is trying to print via Serial.
 static constexpr CRGB SERIAL_LED_COLOR = CRGB::Orange;
 
+/// Baud rate to communicate over Serial with.
+static constexpr uint32_t SERIAL_BAUD_RATE = 115200;
+
 bool isSerialOk();
+
+void startSerial();
 
 void serialPrint(const char *, CRGB *);
 void serialPrint(float, CRGB *);

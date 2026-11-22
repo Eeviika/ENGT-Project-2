@@ -11,6 +11,12 @@ bool isSerialOk() {
   return USE_SERIAL && Serial.isConnected() && Serial.isPlugged();
 }
 
+void startSerial() {
+  if (USE_SERIAL) {
+    Serial.begin(SERIAL_BAUD_RATE);
+  }
+}
+
 void serialPrint(const char *message, CRGB *leds) {
   if (!isSerialOk())
     return;

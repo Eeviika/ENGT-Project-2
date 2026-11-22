@@ -4,9 +4,6 @@
 /// Brightness for the LED.
 static constexpr uint8_t LED_BRIGHTNESS = 10;
 
-/// Baud rate to communicate over Serial with.
-static constexpr uint32_t SERIAL_BAUD_RATE = 115200;
-
 /// LED color for black. Convenient alias.
 static constexpr CRGB BLACK_LED_COLOR = CRGB::Black;
 

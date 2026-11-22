@@ -106,7 +106,7 @@ void SensorMonitor::readSensors() {
   }
 }
 
-int SensorMonitor::getReadings() {
+int SensorMonitor::getReadingCount() {
     return readings;
 }
 

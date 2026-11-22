@@ -46,7 +46,7 @@ public:
   bool isInitialized();
   bool initializeSensors();
   void readSensors();
-  int getReadings();
+  int getReadingCount();
   float getLux();
   float getMinLux();
   float getMaxLux();

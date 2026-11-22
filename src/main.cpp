@@ -14,11 +14,6 @@
 
 SensorMonitor sensorMonitor;
 
-VEML7700 lightSensor;
-TMP102 tempSensor;
-BME280 atmoSensor;
-SfeCY8CMBR3ArdI2C soilMoistureSensor;
-
 /* #endregion */
 
 /* #region Global Variables */

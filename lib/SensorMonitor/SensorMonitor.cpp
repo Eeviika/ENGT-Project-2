@@ -110,7 +110,7 @@ int SensorMonitor::getReadingCount() {
     return readings;
 }
 
-float SensorMonitor::getLux() {
+float SensorMonitor::getCurrentLux() {
   CHECK_INITIALIZED;
   return lux;
 }
@@ -125,7 +125,7 @@ float SensorMonitor::getMaxLux() {
   return maxLux;
 }
 
-float SensorMonitor::getTemp() {
+float SensorMonitor::getCurrentTemp() {
   CHECK_INITIALIZED;
   return temp;
 }
@@ -140,7 +140,7 @@ float SensorMonitor::getMaxTemp() {
   return maxTemp;
 }
 
-float SensorMonitor::getHumidity() {
+float SensorMonitor::getCurrentHumidity() {
   CHECK_INITIALIZED;
   return humidity;
 }
@@ -155,7 +155,7 @@ float SensorMonitor::getMaxHumidity() {
   return maxHumidity;
 }
 
-float SensorMonitor::getCapacitance() {
+float SensorMonitor::getCurrentCapacitance() {
   CHECK_INITIALIZED;
   return capacitance;
 }

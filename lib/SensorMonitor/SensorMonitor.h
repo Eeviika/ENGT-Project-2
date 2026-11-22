@@ -47,14 +47,14 @@ public:
   bool initializeSensors();
   void readSensors();
   int getReadingCount();
-  float getLux();
+  float getCurrentLux();
   float getMinLux();
   float getMaxLux();
-  float getTemp();
+  float getCurrentTemp();
   float getMinTemp();
   float getMaxTemp();
-  float getHumidity();
+  float getCurrentHumidity();
   float getMinHumidity();
   float getMaxHumidity();
-  float getCapacitance();
+  float getCurrentCapacitance();
 };

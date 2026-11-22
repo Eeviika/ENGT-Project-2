@@ -19,11 +19,11 @@ SENSOR_MONITOR_ERROR SensorMonitor::getLastError() {
   return lastError;
 }
 
-void SensorMonitor::addReading(float* arr, float value) {
-    for (int i = 0; i < MAX_READINGS - 1; i++) {
-        arr[i] = arr[i  + 1];
-    }
-    arr[MAX_READINGS - 1] = value;
+void SensorMonitor::addReading(float *arr, float value) {
+  for (int i = 0; i < MAX_READINGS - 1; i++) {
+    arr[i] = arr[i + 1];
+  }
+  arr[MAX_READINGS - 1] = value;
 }
 
 const char *SensorMonitor::getErrorAsMessage() {
@@ -106,13 +106,19 @@ void SensorMonitor::readSensors() {
   }
 }
 
-int SensorMonitor::getReadingCount() {
-    return readings;
-}
+int SensorMonitor::getReadingCount() { return readings; }
 
 float SensorMonitor::getCurrentLux() {
   CHECK_INITIALIZED;
   return lux;
+}
+
+float *SensorMonitor::getLuxReadings() {
+  CHECK_INITIALIZED;
+  static float readings[MAX_READINGS];
+  std::copy(std::begin(recentLuxReadings), std::end(recentLuxReadings),
+            std::begin(readings));
+  return readings;
 }
 
 float SensorMonitor::getMinLux() {
@@ -130,6 +136,14 @@ float SensorMonitor::getCurrentTemp() {
   return temp;
 }
 
+float *SensorMonitor::getTempReadings() {
+  CHECK_INITIALIZED;
+  static float readings[MAX_READINGS];
+  std::copy(std::begin(recentTempReadings), std::end(recentTempReadings),
+            std::begin(readings));
+  return readings;
+}
+
 float SensorMonitor::getMinTemp() {
   CHECK_INITIALIZED;
   return minTemp;
@@ -145,6 +159,14 @@ float SensorMonitor::getCurrentHumidity() {
   return humidity;
 }
 
+float *SensorMonitor::getHumidityReadings() {
+  CHECK_INITIALIZED;
+  static float readings[MAX_READINGS];
+  std::copy(std::begin(recentHumidityReadings),
+            std::end(recentHumidityReadings), std::begin(readings));
+  return readings;
+}
+
 float SensorMonitor::getMinHumidity() {
   CHECK_INITIALIZED;
   return minHumidity;
@@ -158,4 +180,12 @@ float SensorMonitor::getMaxHumidity() {
 float SensorMonitor::getCurrentCapacitance() {
   CHECK_INITIALIZED;
   return capacitance;
+}
+
+float *SensorMonitor::getCapacitanceReadings() {
+  CHECK_INITIALIZED;
+  static float readings[MAX_READINGS];
+  std::copy(std::begin(recentCapacitanceReadings),
+            std::end(recentCapacitanceReadings), std::begin(readings));
+  return readings;
 }

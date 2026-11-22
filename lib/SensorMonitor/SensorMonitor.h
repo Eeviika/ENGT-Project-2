@@ -48,13 +48,17 @@ public:
   void readSensors();
   int getReadingCount();
   float getCurrentLux();
+  float* getLuxReadings();
   float getMinLux();
   float getMaxLux();
   float getCurrentTemp();
+  float* getTempReadings();
   float getMinTemp();
   float getMaxTemp();
   float getCurrentHumidity();
+  float* getHumidityReadings();
   float getMinHumidity();
   float getMaxHumidity();
   float getCurrentCapacitance();
+  float* getCapacitanceReadings();
 };

@@ -38,9 +38,7 @@ float *calculateMeans();
 /* #region Setup and Loop */
 
 void setup() {
-  if (USE_SERIAL) {
-    Serial.begin(SERIAL_BAUD_RATE);
-  }
+  startSerial();
 
   Wire.begin();
   FastLED.addLeds<WS2812, LED_PIN, GRB>(leds, NUM_LEDS);

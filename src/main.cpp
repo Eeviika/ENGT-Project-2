@@ -45,7 +45,6 @@ static float recentCapacitanceReadings[READINGS_LIMIT];
 /* #region Function Declarations */
 
 void showColor(CRGB);
-void connectSensors();
 void readSensorData();
 
 float sumArray(float *, int);
@@ -77,7 +76,11 @@ void setup() {
   delay(INITIAL_DELAY);
   serialPrintln("Program starting.");
 
-  connectSensors();
+  sensorMonitor.initializeSensors();
+
+  if (!sensorMonitor.isInitialized()) {
+    fatal_error(sensorMonitor.getErrorAsMessage());
+  }
 }
 
 void loop() {
@@ -94,13 +97,6 @@ void showColor(CRGB color) {
   FastLED.show();
 }
 
-void connectSensors() {
-  sensorMonitor.initializeSensors();
-
-  if (!sensorMonitor.isInitialized()) {
-    fatal_error(sensorMonitor.getErrorAsMessage());
-  }
-}
 
 void readSensorData() {
   showColor(BLACK_LED_COLOR);

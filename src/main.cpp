@@ -97,7 +97,6 @@ void showColor(CRGB color) {
   FastLED.show();
 }
 
-
 void readSensorData() {
   showColor(BLACK_LED_COLOR);
 

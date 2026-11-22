@@ -106,6 +106,10 @@ void SensorMonitor::readSensors() {
   }
 }
 
+int SensorMonitor::getReadings() {
+    return readings;
+}
+
 float SensorMonitor::getLux() {
   CHECK_INITIALIZED;
   return lux;

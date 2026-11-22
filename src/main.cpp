@@ -96,6 +96,13 @@ void readSensorData() {
   showColor(BLACK_LED_COLOR);
 
   sensorMonitor.readSensors();
+  serialPrint(sensorMonitor.getCurrentLux());
+  serialPrint(",");
+  serialPrint(sensorMonitor.getCurrentTemp());
+  serialPrint(",");
+  serialPrint(sensorMonitor.getCurrentHumidity());
+  serialPrint(",");
+  serialPrintln(sensorMonitor.getCurrentCapacitance());
 
   showColor(WORKING_LED_COLOR);
 }

@@ -8,6 +8,7 @@
 #include <SparkFun_VEML7700_Arduino_Library.h>
 
 #include <SensorMonitor.h>
+#include <SerialHelper.h>
 #include <program_settings.h>
 
 /* #region Global Sensor Variables */
@@ -19,7 +20,6 @@ SensorMonitor sensorMonitor;
 /* #region Global Variables */
 
 CRGB leds[NUM_LEDS];
-HWCDC hwcdc;
 
 /* #endregion */
 
@@ -30,12 +30,6 @@ void readSensorData();
 
 float sumArray(float *, int);
 float *calculateMeans();
-
-bool isSerialOK();
-void serialPrint(const char *);
-void serialPrintln(const char *);
-void serialPrint(float);
-void serialPrintln(float);
 
 [[noreturn]] void fatal_error(const char *);
 
@@ -55,7 +49,7 @@ void setup() {
   showColor(BOOTING_LED_COLOR);
 
   delay(INITIAL_DELAY);
-  serialPrintln("Program starting.");
+  serialPrintln("Program starting.", leds);
 
   sensorMonitor.initializeSensors();
 
@@ -82,13 +76,13 @@ void readSensorData() {
   showColor(BLACK_LED_COLOR);
 
   sensorMonitor.readSensors();
-  serialPrint(sensorMonitor.getCurrentLux());
-  serialPrint(",");
-  serialPrint(sensorMonitor.getCurrentTemp());
-  serialPrint(",");
-  serialPrint(sensorMonitor.getCurrentHumidity());
-  serialPrint(",");
-  serialPrintln(sensorMonitor.getCurrentCapacitance());
+  serialPrint(sensorMonitor.getCurrentLux(), leds);
+  serialPrint(",", leds);
+  serialPrint(sensorMonitor.getCurrentTemp(), leds);
+  serialPrint(",", leds);
+  serialPrint(sensorMonitor.getCurrentHumidity(), leds);
+  serialPrint(",", leds);
+  serialPrintln(sensorMonitor.getCurrentCapacitance(), leds);
 
   showColor(WORKING_LED_COLOR);
 }
@@ -107,10 +101,10 @@ float sumArray(float *arr, int size) {
 float *calculateMeans() {
   static float means[4];
 
-  float* luxReadings = sensorMonitor.getLuxReadings();
-  float* tempReadings = sensorMonitor.getTempReadings();
-  float* humidityReadings = sensorMonitor.getHumidityReadings();
-  float* capacitanceReadings = sensorMonitor.getCapacitanceReadings();
+  float *luxReadings = sensorMonitor.getLuxReadings();
+  float *tempReadings = sensorMonitor.getTempReadings();
+  float *humidityReadings = sensorMonitor.getHumidityReadings();
+  float *capacitanceReadings = sensorMonitor.getCapacitanceReadings();
 
   float sumLux = sumArray(luxReadings, MAX_READINGS);
   float sumTemp = sumArray(tempReadings, MAX_READINGS);
@@ -119,7 +113,7 @@ float *calculateMeans() {
 
   means[0] = sumLux / sensorMonitor.getReadingCount();
   means[1] = sumTemp / sensorMonitor.getReadingCount();
-  means[2] = sumHumidity/ sensorMonitor.getReadingCount();
+  means[2] = sumHumidity / sensorMonitor.getReadingCount();
   means[3] = sumCapacitance / sensorMonitor.getReadingCount();
 
   return means;
@@ -127,8 +121,8 @@ float *calculateMeans() {
 
 [[noreturn]] void fatal_error(const char *message) {
   while (true) {
-    serialPrint("FATAL: ");
-    serialPrintln(message);
+    serialPrint("FATAL: ", leds);
+    serialPrintln(message, leds);
 
     if (leds[0] == ERROR_LED_COLOR) {
       showColor(BLACK_LED_COLOR);
@@ -138,50 +132,6 @@ float *calculateMeans() {
 
     delay(LOOP_DELAY);
   }
-}
-
-bool isSerialOK() {
-  return Serial.isConnected() && Serial.isPlugged() && USE_SERIAL;
-}
-
-void serialPrint(const char *text) {
-  if (!isSerialOK()) {
-    return;
-  }
-  CRGB originalColor = leds[0];
-  showColor(SERIAL_LED_COLOR);
-  Serial.print(text);
-  showColor(originalColor);
-}
-
-void serialPrintln(const char *text) {
-  if (!isSerialOK()) {
-    return;
-  }
-  CRGB originalColor = leds[0];
-  showColor(SERIAL_LED_COLOR);
-  Serial.println(text);
-  showColor(originalColor);
-}
-
-void serialPrint(float num) {
-  if (!isSerialOK()) {
-    return;
-  }
-  CRGB originalColor = leds[0];
-  showColor(SERIAL_LED_COLOR);
-  Serial.print(num);
-  showColor(originalColor);
-}
-
-void serialPrintln(float num) {
-  if (!isSerialOK()) {
-    return;
-  }
-  CRGB originalColor = leds[0];
-  showColor(SERIAL_LED_COLOR);
-  Serial.println(num);
-  showColor(originalColor);
 }
 
 /* #endregion */

@@ -100,9 +100,8 @@ void SensorMonitor::readSensors() {
   if (capacitance == 0)
     previousError = CAPACITANCE_READ_FAILED;
 
-  readings++;
-  if (readings > MAX_READINGS) {
-    readings = MAX_READINGS;
+  if (readings < MAX_READINGS) {
+    readings++;
   }
 }
 

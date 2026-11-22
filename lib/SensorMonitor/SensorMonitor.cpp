@@ -19,7 +19,7 @@ SENSOR_MONITOR_ERROR SensorMonitor::getLastError() {
   return lastError;
 }
 
-void addReading(float* arr, float value) {
+void SensorMonitor::addReading(float* arr, float value) {
     for (int i = 0; i < MAX_READINGS - 1; i++) {
         arr[i] = arr[i  + 1];
     }

@@ -38,6 +38,8 @@ private:
   bool initialized = false;
   SENSOR_MONITOR_ERROR previousError = NONE;
 
+  void addReading(float*, float);
+
 public:
   SENSOR_MONITOR_ERROR getLastError();
   const char *getErrorAsMessage();

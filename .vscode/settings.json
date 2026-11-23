@@ -1,0 +1,7 @@
+{
+    "clangd.path": "/home/adrieng/.platformio/packages/tool-clangd-esp/bin/clangd",
+    "clangd.arguments": [
+        "--compile-commands-dir=/home/adrieng/Documents/PlatformIO/Projects/PumpProject/.cache/clangd",
+        "--query-driver=/home/adrieng/.platformio/packages/toolchain-*/bin/*,/home/adrieng/.platformio/packages/tool-*/bin/*"
+    ]
+}

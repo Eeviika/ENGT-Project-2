@@ -2,7 +2,9 @@
 #include "esp_wifi_types_generic.h"
 #include <Arduino.h>
 #include <FastLED.h>
+#include <WebServer.h>
 #include <Wire.h>
+#include <esp_littlefs.h>
 
 #include <SparkFunBME280.h>
 #include <SparkFunTMP102.h>
@@ -13,8 +15,8 @@
 #include <SerialHelper.h>
 #include <program_settings.h>
 
-static constexpr char* WIFI_SSID = "ESP32S3-Wifi";
-static constexpr char* WIFI_PASS = "!HelloWorld!";
+static constexpr char *WIFI_SSID = "ESP32S3-Wifi";
+static constexpr char *WIFI_PASS = "!HelloWorld!";
 
 /* #region Global Sensor Variables */
 

@@ -1,7 +1,7 @@
 #include <Arduino.h>
 #include <FastLED.h>
 #include <Wire.h>
-
+#include <LittleFS.h>
 #include <SensorMonitor.h>
 #include <SerialHelper.h>
 #include <RestfulServer.h>
@@ -16,6 +16,7 @@ SensorMonitor sensorMonitor;
 /* #region Global Variables */
 
 CRGB leds[NUM_LEDS];
+int loopN;
 
 /* #endregion */
 
@@ -43,7 +44,9 @@ void setup() {
   showColor(BOOTING_LED_COLOR);
 
   delay(INITIAL_DELAY);
+  LittleFS.begin(true);
   serialPrintln("Program starting.", leds);
+  initializeServer();
 
   sensorMonitor.initializeSensors();
 
@@ -53,9 +56,14 @@ void setup() {
 }
 
 void loop() {
-  
-  readSensorData();
-  delay(LOOP_DELAY);
+  if (loopN >= LOOP_DELAY) {
+    readSensorData();
+    loopN = 0;
+  }
+
+  handleClients();
+  loopN += 2;
+  delay(2);
 }
 
 /* #endregion */

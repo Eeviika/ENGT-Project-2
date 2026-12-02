@@ -1,22 +1,11 @@
-#include "WiFi.h"
-#include "esp_wifi_types_generic.h"
 #include <Arduino.h>
 #include <FastLED.h>
-#include <WebServer.h>
 #include <Wire.h>
-#include <esp_littlefs.h>
-
-#include <SparkFunBME280.h>
-#include <SparkFunTMP102.h>
-#include <SparkFun_CY8CMBR3.h>
-#include <SparkFun_VEML7700_Arduino_Library.h>
 
 #include <SensorMonitor.h>
 #include <SerialHelper.h>
+#include <RestfulServer.h>
 #include <program_settings.h>
-
-static constexpr char *WIFI_SSID = "ESP32S3-Wifi";
-static constexpr char *WIFI_PASS = "!HelloWorld!";
 
 /* #region Global Sensor Variables */
 
@@ -45,8 +34,6 @@ float *calculateMeans();
 /* #region Setup and Loop */
 
 void setup() {
-  WiFi.mode(WIFI_MODE_AP);
-
   startSerial();
 
   Wire.begin();
@@ -54,8 +41,6 @@ void setup() {
   FastLED.setBrightness(LED_BRIGHTNESS);
 
   showColor(BOOTING_LED_COLOR);
-
-  WiFi.softAP(WIFI_SSID, WIFI_PASS);
 
   delay(INITIAL_DELAY);
   serialPrintln("Program starting.", leds);
@@ -68,6 +53,7 @@ void setup() {
 }
 
 void loop() {
+  
   readSensorData();
   delay(LOOP_DELAY);
 }

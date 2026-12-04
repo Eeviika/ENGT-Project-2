@@ -26,4 +26,4 @@ static constexpr uint16_t LOOP_DELAY = 1000;
 static constexpr uint16_t INITIAL_DELAY = 2500;
 
 /// Capacitance threshold where pump is activated to drain water;
-static constexpr float CAPACITANCE_THRESHOLD = 0.0;
+static constexpr float CAPACITANCE_THRESHOLD = 60.0;

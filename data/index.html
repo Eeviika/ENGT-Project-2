@@ -1,13 +1,114 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="style.css">
-    <title>The DJAY's ESP32 Server</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="style.css">
+  <title>ENGT-101 Environmental Monitor</title>
 </head>
+
 <body>
-    <h1>Hello, world!</h1>
-    <script src="script.js" defer></script>
+  <div class="container">
+    <header>
+      <h1>ENGT-101 Environmental Monitor & Pump System</h1>
+    </header>
+
+    <div class="status-bar">
+      <div>
+        <strong>Pump Status:</strong>
+        <span id="pump-badge" class="badge pump-off">LOADING...</span>
+      </div>
+      <div style="font-size: 0.85rem; color: #4b5563;">
+        Threshold: <strong>&gt; 60 pF</strong>
+      </div>
+    </div>
+
+    <div class="grid">
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Temperature</h2>
+          <span class="sensor-tag">TMP102</span>
+        </div>
+        <div class="current-reading"><span id="temp-curr">--</span> &deg;C</div>
+        <table class="stats-table">
+          <tr>
+            <th>Min</th>
+            <th>Mean</th>
+            <th>Max</th>
+          </tr>
+          <tr>
+            <td id="temp-min">--</td>
+            <td id="temp-mean">--</td>
+            <td id="temp-max">--</td>
+          </tr>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Humidity</h2>
+          <span class="sensor-tag">BME280</span>
+        </div>
+        <div class="current-reading"><span id="hum-curr">--</span> %</div>
+        <table class="stats-table">
+          <tr>
+            <th>Min</th>
+            <th>Mean</th>
+            <th>Max</th>
+          </tr>
+          <tr>
+            <td id="hum-min">--</td>
+            <td id="hum-mean">--</td>
+            <td id="hum-max">--</td>
+          </tr>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Light Intensity</h2>
+          <span class="sensor-tag">VEML7700</span>
+        </div>
+        <div class="current-reading"><span id="lux-curr">--</span> lux</div>
+        <table class="stats-table">
+          <tr>
+            <th>Min</th>
+            <th>Mean</th>
+            <th>Max</th>
+          </tr>
+          <tr>
+            <td id="lux-min">--</td>
+            <td id="lux-mean">--</td>
+            <td id="lux-max">--</td>
+          </tr>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Soil Capacitance</h2>
+          <span class="sensor-tag">Capacitive Probe</span>
+        </div>
+        <div class="current-reading"><span id="cap-curr">--</span> pF</div>
+        <table class="stats-table">
+          <tr>
+            <th>Min</th>
+            <th>Mean</th>
+            <th>Max</th>
+          </tr>
+          <tr>
+            <td id="cap-min">--</td>
+            <td id="cap-mean">--</td>
+            <td id="cap-max">--</td>
+          </tr>
+        </table>
+      </div>
+
+    </div>
+  </div>
+  <script src="script.js" defer></script>
 </body>
+
 </html>

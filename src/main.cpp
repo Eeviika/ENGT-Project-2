@@ -29,7 +29,7 @@ void showColor(CRGB);
 void readSensorData();
 
 float sumArray(float *, int);
-float *calculateMeans();
+void calculateMeans();
 
 [[noreturn]] void fatal_error(const char *);
 
@@ -65,8 +65,11 @@ void setup() {
 
 void loop() {
   if (loopN >= LOOP_DELAY) {
+    showColor(BLACK_LED_COLOR);
     readSensorData();
+    calculateMeans();
     loopN = 0;
+    showColor(WORKING_LED_COLOR);
   }
 
   // todo: make the threshold code!
@@ -100,8 +103,6 @@ void showColor(CRGB color) {
 }
 
 void readSensorData() {
-  showColor(BLACK_LED_COLOR);
-
   monitor.readSensors();
   serialPrint(monitor.getCurrentLux(), leds);
   serialPrint(",", leds);
@@ -110,8 +111,6 @@ void readSensorData() {
   serialPrint(monitor.getCurrentHumidity(), leds);
   serialPrint(",", leds);
   serialPrintln(monitor.getCurrentCapacitance(), leds);
-
-  showColor(WORKING_LED_COLOR);
 }
 
 float sumArray(float *arr, int size) {
@@ -125,7 +124,7 @@ float sumArray(float *arr, int size) {
   return sum;
 }
 
-float *calculateMeans() {
+void calculateMeans() {
   float *luxReadings = monitor.getLuxReadings();
   float *tempReadings = monitor.getTempReadings();
   float *humidityReadings = monitor.getHumidityReadings();
@@ -140,8 +139,6 @@ float *calculateMeans() {
   means[1] = sumTemp / monitor.getReadingCount();
   means[2] = sumHumidity / monitor.getReadingCount();
   means[3] = sumCapacitance / monitor.getReadingCount();
-
-  return means;
 }
 
 [[noreturn]] void fatal_error(const char *message) {

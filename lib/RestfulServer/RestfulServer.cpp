@@ -13,7 +13,7 @@
 bool registeredMonitor = false;
 bool pumpIsActive = false;
 SensorMonitor* ptrMonitor;
-float* means;
+float* serverMeans;
 WebServer webServer(SERVER_PORT);
 
 void startWiFi(const char *SSID, const char *PASS) {
@@ -197,22 +197,22 @@ void handleAPICapacitanceReadings() {
 
 void handleAPIMeanLux() {
   CHECK_REGISTERED;
-  sendJSONValue(means[0]);
+  sendJSONValue(serverMeans[0]);
 }
 
 void handleAPIMeanTemp() {
   CHECK_REGISTERED;
-  sendJSONValue(means[1]);
+  sendJSONValue(serverMeans[1]);
 }
 
 void handleAPIMeanHumidity() {
   CHECK_REGISTERED;
-  sendJSONValue(means[2]);
+  sendJSONValue(serverMeans[2]);
 }
 
 void handleAPIMeanCapacitance() {
   CHECK_REGISTERED;
-  sendJSONValue(means[3]);
+  sendJSONValue(serverMeans[3]);
 }
 
 void initializeServer() {
@@ -245,7 +245,7 @@ void serverRegisterSensorMonitor(SensorMonitor* monitor) {
 } 
 
 void serverRegisterMeansArray(float arr[4]) {
-  means = arr;
+  serverMeans = arr;
 }
 
 void handleClients() {

@@ -41,4 +41,5 @@ For getting the current state of the pump: \n\
 void setPumpStatus(bool);
 void initializeServer();
 void handleClients();
+void serverRegisterMeansArray(float arr[4]);
 void serverRegisterSensorMonitor(SensorMonitor *);

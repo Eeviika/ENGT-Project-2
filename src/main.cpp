@@ -19,6 +19,7 @@ SensorMonitor monitor;
 
 static constexpr int MOTOR_PIN = 4;
 
+float means[4] = { 0 };
 CRGB leds[NUM_LEDS];
 int loopN;
 
@@ -59,6 +60,7 @@ void setup() {
   }
 
   serverRegisterSensorMonitor(&monitor);
+  serverRegisterMeansArray(means);
 
   pinMode(MOTOR_PIN, OUTPUT);
 }
@@ -126,8 +128,6 @@ float sumArray(float *arr, int size) {
 }
 
 float *calculateMeans() {
-  static float means[4];
-
   float *luxReadings = monitor.getLuxReadings();
   float *tempReadings = monitor.getTempReadings();
   float *humidityReadings = monitor.getHumidityReadings();

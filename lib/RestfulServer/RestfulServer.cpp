@@ -13,6 +13,7 @@
 bool registeredMonitor = false;
 bool pumpIsActive = false;
 SensorMonitor* ptrMonitor;
+float* means;
 WebServer webServer(SERVER_PORT);
 
 void startWiFi(const char *SSID, const char *PASS) {
@@ -194,6 +195,26 @@ void handleAPICapacitanceReadings() {
   sendJSONArray(ptrMonitor->getCapacitanceReadings());
 }
 
+void handleAPIMeanLux() {
+  CHECK_REGISTERED;
+  sendJSONValue(means[0]);
+}
+
+void handleAPIMeanTemp() {
+  CHECK_REGISTERED;
+  sendJSONValue(means[1]);
+}
+
+void handleAPIMeanHumidity() {
+  CHECK_REGISTERED;
+  sendJSONValue(means[2]);
+}
+
+void handleAPIMeanCapacitance() {
+  CHECK_REGISTERED;
+  sendJSONValue(means[3]);
+}
+
 void initializeServer() {
     startWiFi(WIFI_SSID, WIFI_PASS);
 
@@ -209,6 +230,10 @@ void initializeServer() {
     webServer.on("/api/tempreadings", handleAPITempReadings);
     webServer.on("/api/humidityreadings", handleAPIHumidityReadings);
     webServer.on("/api/capacitancereadings", handleAPICapacitanceReadings);
+    webServer.on("/api/meanlux", handleAPIMeanLux);
+    webServer.on("/api/meantemp", handleAPIMeanTemp);
+    webServer.on("/api/meanhumidity", handleAPIMeanHumidity);
+    webServer.on("/api/meancapacitance", handleAPIMeanCapacitance);
     webServer.on("/api/pumpstatus", handleAPIPumpStatus);
     webServer.onNotFound(handleNotFound);
     webServer.begin();
@@ -218,6 +243,10 @@ void serverRegisterSensorMonitor(SensorMonitor* monitor) {
   registeredMonitor = true;
   ptrMonitor = monitor;
 } 
+
+void serverRegisterMeansArray(float arr[4]) {
+  means = arr;
+}
 
 void handleClients() {
     webServer.handleClient();

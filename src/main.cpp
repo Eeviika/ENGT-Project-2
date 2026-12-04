@@ -1,19 +1,23 @@
+#include <esp32-hal-gpio.h>
+#include <esp32-hal.h>
 #include <Arduino.h>
 #include <FastLED.h>
-#include <Wire.h>
 #include <LittleFS.h>
+#include <RestfulServer.h>
 #include <SensorMonitor.h>
 #include <SerialHelper.h>
-#include <RestfulServer.h>
+#include <Wire.h>
 #include <program_settings.h>
 
 /* #region Global Sensor Variables */
 
-SensorMonitor sensorMonitor;
+SensorMonitor monitor;
 
 /* #endregion */
 
 /* #region Global Variables */
+
+static constexpr int MOTOR_PIN = 4;
 
 CRGB leds[NUM_LEDS];
 int loopN;
@@ -48,17 +52,37 @@ void setup() {
   serialPrintln("Program starting.", leds);
   initializeServer();
 
-  sensorMonitor.initializeSensors();
+  monitor.initializeSensors();
 
-  if (!sensorMonitor.isInitialized()) {
-    fatal_error(sensorMonitor.getErrorAsMessage());
+  if (!monitor.isInitialized()) {
+    fatal_error(monitor.getErrorAsMessage());
   }
+
+  serverRegisterSensorMonitor(&monitor);
+
+  pinMode(MOTOR_PIN, OUTPUT);
 }
 
 void loop() {
   if (loopN >= LOOP_DELAY) {
     readSensorData();
     loopN = 0;
+  }
+
+  // todo: make the threshold code!
+  // it must detect the current threshold
+  // and operate the pump
+  // the pump must operate until
+  // the capacitance is below the threshold.
+
+  if (monitor.getCurrentCapacitance() >= CAPACITANCE_THRESHOLD) {
+    int motor_level =
+        100 * (monitor.getCurrentCapacitance() / CAPACITANCE_THRESHOLD);
+    if (motor_level >= 255)
+      motor_level = 255;
+    analogWrite(MOTOR_PIN, 250);
+  } else {
+    analogWrite(MOTOR_PIN, 0);
   }
 
   handleClients();
@@ -78,14 +102,14 @@ void showColor(CRGB color) {
 void readSensorData() {
   showColor(BLACK_LED_COLOR);
 
-  sensorMonitor.readSensors();
-  serialPrint(sensorMonitor.getCurrentLux(), leds);
+  monitor.readSensors();
+  serialPrint(monitor.getCurrentLux(), leds);
   serialPrint(",", leds);
-  serialPrint(sensorMonitor.getCurrentTemp(), leds);
+  serialPrint(monitor.getCurrentTemp(), leds);
   serialPrint(",", leds);
-  serialPrint(sensorMonitor.getCurrentHumidity(), leds);
+  serialPrint(monitor.getCurrentHumidity(), leds);
   serialPrint(",", leds);
-  serialPrintln(sensorMonitor.getCurrentCapacitance(), leds);
+  serialPrintln(monitor.getCurrentCapacitance(), leds);
 
   showColor(WORKING_LED_COLOR);
 }
@@ -104,20 +128,20 @@ float sumArray(float *arr, int size) {
 float *calculateMeans() {
   static float means[4];
 
-  float *luxReadings = sensorMonitor.getLuxReadings();
-  float *tempReadings = sensorMonitor.getTempReadings();
-  float *humidityReadings = sensorMonitor.getHumidityReadings();
-  float *capacitanceReadings = sensorMonitor.getCapacitanceReadings();
+  float *luxReadings = monitor.getLuxReadings();
+  float *tempReadings = monitor.getTempReadings();
+  float *humidityReadings = monitor.getHumidityReadings();
+  float *capacitanceReadings = monitor.getCapacitanceReadings();
 
   float sumLux = sumArray(luxReadings, MAX_READINGS);
   float sumTemp = sumArray(tempReadings, MAX_READINGS);
   float sumHumidity = sumArray(humidityReadings, MAX_READINGS);
   float sumCapacitance = sumArray(capacitanceReadings, MAX_READINGS);
 
-  means[0] = sumLux / sensorMonitor.getReadingCount();
-  means[1] = sumTemp / sensorMonitor.getReadingCount();
-  means[2] = sumHumidity / sensorMonitor.getReadingCount();
-  means[3] = sumCapacitance / sensorMonitor.getReadingCount();
+  means[0] = sumLux / monitor.getReadingCount();
+  means[1] = sumTemp / monitor.getReadingCount();
+  means[2] = sumHumidity / monitor.getReadingCount();
+  means[3] = sumCapacitance / monitor.getReadingCount();
 
   return means;
 }

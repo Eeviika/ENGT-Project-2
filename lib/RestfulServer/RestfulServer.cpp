@@ -1,4 +1,5 @@
 #include "HardwareSerial.h"
+#include "SensorMonitor.h"
 #include "WebServer.h"
 #include <LittleFS.h>
 #include <RestfulServer.h>
@@ -6,6 +7,11 @@
 #include <esp_wifi_types_generic.h>
 #include <SerialHelper.h>
 
+#define CHECK_REGISTERED if (registeredMonitor == false) return
+
+bool registeredMonitor = false;
+bool pumpIsActive = false;
+SensorMonitor* ptrMonitor;
 WebServer webServer(SERVER_PORT);
 
 void startWiFi(const char *SSID, const char *PASS) {
@@ -22,7 +28,7 @@ void startWiFi(const char *SSID, const char *PASS) {
   }
 }
 
-void sendErrorScreen(String text) {
+void sendErrorScreen(String text, int error_code) {
   String message = text;
   message += "\n\n";
   message += "URI: ";
@@ -35,10 +41,14 @@ void sendErrorScreen(String text) {
   for (int i = 0; i < webServer.args(); i++) {
     message += " " + webServer.argName(i) + ": " + webServer.arg(i) + "\n";
   }
-  webServer.send(404, "text/plain", message);
+  webServer.send(error_code, "text/plain", message);
 }
 
-void sendErrorScreen(const char* text) {
+void setPumpStatus(bool status) {
+  pumpIsActive = status;
+}
+
+void sendErrorScreen(const char* text, int error_code) {
   String message = text;
   message += "\n\n";
   message += "URI: ";
@@ -51,7 +61,41 @@ void sendErrorScreen(const char* text) {
   for (int i = 0; i < webServer.args(); i++) {
     message += " " + webServer.argName(i) + ": " + webServer.arg(i) + "\n";
   }
-  webServer.send(404, "text/plain", message);
+  webServer.send(error_code, "text/plain", message);
+}
+
+void sendJSONValue(float value) {
+  String message = "{\"value\":";
+  message += value;
+  message += "}";
+
+  webServer.send(200, "application/json", message);
+}
+
+void sendJSONValue(int value) {
+  String message = "{\"value\":";
+  message += value;
+  message += "}";
+
+  webServer.send(200, "application/json", message);
+}
+
+void sendJSONValue(const char* value) {
+  String message = "{\"value\":";
+  message += value;
+  message += "}";
+
+  webServer.send(200, "application/json", message);
+}
+
+void sendJSONValue(bool value) {
+  const char* text = value ? "true" : "false";
+
+  String message = "{\"value\":";
+  message += text;
+  message += "}";
+
+  webServer.send(200, "application/json", message);
 }
 
 void serveStatic(const char* path, const char* contentType) {
@@ -61,7 +105,7 @@ void serveStatic(const char* path, const char* contentType) {
     String errorText = "Could not find: \"";
     errorText += path;
     errorText += "\" .";
-    sendErrorScreen(errorText);
+    sendErrorScreen(errorText, 500);
     return;
   }
 
@@ -81,7 +125,36 @@ void handleStyle() {
 }
 
 void handleNotFound() {
-  sendErrorScreen("Content not found. That page does not exist.");
+  sendErrorScreen("Content not found. That page does not exist.", 404);
+}
+
+void handleAPI() {
+  sendErrorScreen(HANDLE_API_MESSAGE, 400);
+}
+
+void handleAPITemp() {
+  CHECK_REGISTERED;
+  sendJSONValue(ptrMonitor->getCurrentTemp());
+}
+
+void handleAPILux() {
+  CHECK_REGISTERED;
+  sendJSONValue(ptrMonitor->getCurrentLux());
+}
+
+void handleAPIHumidity() {
+  CHECK_REGISTERED;
+  sendJSONValue(ptrMonitor->getCurrentHumidity());
+}
+
+void handleAPICapacitance() {
+  CHECK_REGISTERED;
+  sendJSONValue(ptrMonitor->getCurrentCapacitance());
+}
+
+void handleAPIPumpStatus() {
+  CHECK_REGISTERED;
+  sendJSONValue(pumpIsActive);
 }
 
 void initializeServer() {
@@ -90,9 +163,20 @@ void initializeServer() {
     webServer.on("/", handleRoot);
     webServer.on("/script.js", handleScript);
     webServer.on("/style.css", handleStyle);
+    webServer.on("/api", handleAPI);
+    webServer.on("/api/lux", handleAPILux);
+    webServer.on("/api/temp", handleAPITemp);
+    webServer.on("/api/humidity", handleAPIHumidity);
+    webServer.on("/api/capacitance", handleAPICapacitance);
+    webServer.on("/api/pumpstatus", handleAPIPumpStatus);
     webServer.onNotFound(handleNotFound);
     webServer.begin();
 }
+
+void serverRegisterSensorMonitor(SensorMonitor* monitor) {
+  registeredMonitor = true;
+  ptrMonitor = monitor;
+} 
 
 void handleClients() {
     webServer.handleClient();

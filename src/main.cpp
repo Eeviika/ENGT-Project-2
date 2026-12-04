@@ -17,8 +17,6 @@ SensorMonitor monitor;
 
 /* #region Global Variables */
 
-static constexpr int MOTOR_PIN = 4;
-
 float means[4] = { 0 };
 CRGB leds[NUM_LEDS];
 int loopN;

@@ -27,3 +27,6 @@ static constexpr uint16_t INITIAL_DELAY = 2500;
 
 /// Capacitance threshold where pump is activated to drain water;
 static constexpr float CAPACITANCE_THRESHOLD = 60.0;
+
+/// Pin number the motor should be connected to.
+static constexpr int MOTOR_PIN = 4;

@@ -1,5 +1,6 @@
 #include "HardwareSerial.h"
 #include "SensorMonitor.h"
+#include "WString.h"
 #include "WebServer.h"
 #include <LittleFS.h>
 #include <RestfulServer.h>
@@ -65,25 +66,22 @@ void sendErrorScreen(const char* text, int error_code) {
 }
 
 void sendJSONValue(float value) {
-  String message = "{\"value\":";
+  String message = "";
   message += value;
-  message += "}";
 
   webServer.send(200, "application/json", message);
 }
 
 void sendJSONValue(int value) {
-  String message = "{\"value\":";
+  String message = "";
   message += value;
-  message += "}";
 
   webServer.send(200, "application/json", message);
 }
 
 void sendJSONValue(const char* value) {
-  String message = "{\"value\":";
+  String message = "";
   message += value;
-  message += "}";
 
   webServer.send(200, "application/json", message);
 }
@@ -91,11 +89,30 @@ void sendJSONValue(const char* value) {
 void sendJSONValue(bool value) {
   const char* text = value ? "true" : "false";
 
-  String message = "{\"value\":";
+  String message = "";
   message += text;
-  message += "}";
 
   webServer.send(200, "application/json", message);
+}
+
+String createJSONArray(float* values, int startingIndex, int size) {
+  String json = "[";
+
+  for (int i = startingIndex; i < size; i++) {
+    float value = values[i];
+    json += value;
+    if (i + 1 < size) {
+      json += ",";
+    }
+  }
+
+  return json;
+}
+
+void sendJSONArray(float* values) {
+  String json = createJSONArray(values, 50 - ptrMonitor->getReadingCount(), 50);
+
+  webServer.send(200, "application/json", json);
 }
 
 void serveStatic(const char* path, const char* contentType) {
@@ -157,6 +174,26 @@ void handleAPIPumpStatus() {
   sendJSONValue(pumpIsActive);
 }
 
+void handleAPILuxReadings() {
+  CHECK_REGISTERED;
+  sendJSONArray(ptrMonitor->getLuxReadings());
+}
+
+void handleAPITempReadings() {
+  CHECK_REGISTERED;
+  sendJSONArray(ptrMonitor->getTempReadings());
+}
+
+void handleAPIHumidityReadings() {
+  CHECK_REGISTERED;
+  sendJSONArray(ptrMonitor->getTempReadings());
+}
+
+void handleAPICapacitanceReadings() {
+  CHECK_REGISTERED;
+  sendJSONArray(ptrMonitor->getCapacitanceReadings());
+}
+
 void initializeServer() {
     startWiFi(WIFI_SSID, WIFI_PASS);
 
@@ -168,6 +205,10 @@ void initializeServer() {
     webServer.on("/api/temp", handleAPITemp);
     webServer.on("/api/humidity", handleAPIHumidity);
     webServer.on("/api/capacitance", handleAPICapacitance);
+    webServer.on("/api/luxreadings", handleAPILuxReadings);
+    webServer.on("/api/tempreadings", handleAPITempReadings);
+    webServer.on("/api/humidityreadings", handleAPIHumidityReadings);
+    webServer.on("/api/capacitancereadings", handleAPICapacitanceReadings);
     webServer.on("/api/pumpstatus", handleAPIPumpStatus);
     webServer.onNotFound(handleNotFound);
     webServer.begin();
